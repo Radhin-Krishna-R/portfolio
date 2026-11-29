@@ -161,5 +161,36 @@ const projectsData = [
     "actionLabel": "Read Case Study",
     "link": "projects/extra.html",
     "image": "thumbnails/extra.jpeg"
+  },
+  {
+    "title": "JPMorgan Chase Quantitative Research Simulation",
+    "category": "Quantitative Finance & ML",
+    "description": "End-to-end quantitative research prototypes from the JPMorgan Chase & Co. simulation: natural gas seasonal price extrapolation, storage contract valuation, Random Forest credit default modeling (99.6% accuracy), and FICO score quantization.",
+    "tags": [
+      "Python",
+      "Quantitative Finance",
+      "Time Series",
+      "Credit Risk",
+      "Random Forest",
+      "SciPy"
+    ],
+    "actionLabel": "Read Case Study",
+    "link": "projects/credit.html",
+    "image": "thumbnails/credit.jpeg"
+  },
+  {
+    "title": "Lok Sabha Election Analysis 2024",
+    "category": "SQL & Database Analytics",
+    "description": "End-to-end SQL Server analysis of the 2024 Indian General Elections across 543 constituencies—covering alliance seat shares, party-wise breakdowns, EVM vs. postal votes, and state-level KPIs.",
+    "tags": [
+      "SQL Server",
+      "T-SQL",
+      "Data Analysis",
+      "CTEs",
+      "Window Functions"
+    ],
+    "actionLabel": "Read Case Study",
+    "link": "projects/election.html",
+    "image": "thumbnails/election.jpeg"
   }
 ];
