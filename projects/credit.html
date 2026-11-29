@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPMorgan Chase Quantitative Research Simulation | Radhin Krishna R.</title>
+
+    <!-- PROJECT METADATA: read by build_projects.py -->
+    <meta name="project:order" content="11">
+    <meta name="project:title" content="JPMorgan Chase Quantitative Research Simulation">
+    <meta name="project:category" content="Quantitative Finance &amp; ML">
+    <meta name="project:description" content="End-to-end quantitative research prototypes from the JPMorgan Chase & Co. simulation: natural gas seasonal price extrapolation, storage contract valuation, Random Forest credit default modeling (99.6% accuracy), and FICO score quantization.">
+    <meta name="project:tags" content="Python, Quantitative Finance, Time Series, Credit Risk, Random Forest, SciPy">
+    <meta name="project:action" content="Read Case Study">
+    <meta name="project:image" content="thumbnails/credit.jpeg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #F4F4F4; color: #111111; font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        .prose-section h2 { font-family: 'Playfair Display', serif; font-size: 1.65rem; padding-top: 2rem; margin-bottom: 0.75rem; border-top: 1px solid #D4D4D4; }
+        .prose-section h2:first-of-type { border-top: none; padding-top: 0; }
+        .prose-section h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .prose-section p { margin-bottom: 1rem; line-height: 1.7; font-weight: 300; }
+        .prose-section ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1rem; font-weight: 300; line-height: 1.7; }
+        .prose-section li { margin-bottom: 0.35rem; }
+        pre.code-block { background: #141414; color: #F4F4F4; padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.6; border: 1px solid #111111; margin: 1rem 0; }
+        .chart-card { background: #FFFFFF; border: 1px solid #111111; padding: 1.25rem; }
+        .chart-box { position: relative; height: 280px; width: 100%; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <main class="max-w-5xl mx-auto border border-[#111111] bg-[#F4F4F4] shadow-sm">
+
+        <!-- Navigation -->
+        <nav class="p-6 flex justify-between items-center border-b border-[#111111]">
+            <a href="../index.html" class="font-serif text-2xl hover:italic">RKR.</a>
+            <div class="flex space-x-6 text-sm uppercase tracking-widest font-semibold">
+                <a href="../projects.html" class="hover:underline">Projects</a>
+                <a href="../resume.html" class="hover:underline">Resume</a>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header class="p-8 md:p-16 border-b border-[#111111]">
+            <a href="../projects.html" class="text-xs uppercase tracking-widest font-bold hover:underline">&larr; All Projects</a>
+            <span class="block mt-8 mb-3 text-xs uppercase tracking-widest font-bold">Quantitative Finance &amp; ML &bull; JPMorgan Chase &amp; Co. (Forage)</span>
+            <h1 class="font-serif text-4xl md:text-6xl leading-tight mb-6">Quantitative Research: Commodity Pricing &amp; Credit Risk</h1>
+            <p class="font-light text-lg max-w-3xl mb-8">Completed in July 2024 as part of the JPMorgan Chase &amp; Co. Quantitative Research Job Simulation—combining two core financial modeling prototypes: natural gas storage contract valuation and retail loan default risk modeling.</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="https://colab.research.google.com/drive/1a6wESQ45pZhXWm8Ijevalv-HEKzBwDAP?usp=sharing" target="_blank" class="inline-block text-xs uppercase tracking-widest font-bold px-6 py-3 bg-[#111111] text-[#F4F4F4] border border-[#111111] hover:bg-[#F4F4F4] hover:text-[#111111] transition-colors">
+                    Part 1: Natural Gas Pricing (Colab) &rarr;
+                </a>
+                <a href="https://colab.research.google.com/drive/1g9Osp_ARi7O6xd02lsHk5DtwO2L9Z_ZY?usp=sharing" target="_blank" class="inline-block text-xs uppercase tracking-widest font-bold px-6 py-3 border border-[#111111] hover:bg-[#111111] hover:text-[#F4F4F4] transition-colors">
+                    Part 2: Credit Risk &amp; FICO (Colab) &rarr;
+                </a>
+            </div>
+        </header>
+
+        <!-- Key Metrics Strip -->
+        <section class="grid grid-cols-2 md:grid-cols-4 border-b border-[#111111] divide-y md:divide-y-0 md:divide-x divide-[#111111]">
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">Gas Price Series</span>
+                <span class="font-serif text-3xl md:text-4xl">48 Mos</span>
+                <span class="block text-xs font-light mt-1">Oct 2020 &ndash; Sep 2024</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">PD Model Accuracy</span>
+                <span class="font-serif text-3xl md:text-4xl">99.6%</span>
+                <span class="block text-xs font-light mt-1">Random Forest (n=100)</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">Default F1-Score</span>
+                <span class="font-serif text-3xl md:text-4xl">0.99</span>
+                <span class="block text-xs font-light mt-1">434 / 440 defaults caught</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">FICO Rating Map</span>
+                <span class="font-serif text-3xl md:text-4xl">5</span>
+                <span class="block text-xs font-light mt-1">L-BFGS-B MSE Buckets</span>
+            </div>
+        </section>
+
+        <!-- Write-up -->
+        <article class="prose-section p-8 md:p-16">
+
+            <!-- ========================================== -->
+            <!-- PART 1: NATURAL GAS PRICING & CONTRACT VAL -->
+            <!-- ========================================== -->
+            <span class="inline-block text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 bg-[#111111] text-[#F4F4F4] mb-4">Part 1 &bull; Commodity Trading Desk</span>
+            <h2>Natural Gas Price Extrapolation &amp; Storage Contract Pricing</h2>
+            <p>Commodity trading desks require granular forward price curves to price natural gas storage contracts accurately. Using monthly end-of-month natural gas purchase prices from <strong>October 31, 2020 to September 30, 2024</strong> (<code>Nat_Gas.csv</code>), this prototype analyzes historical seasonality, extrapolates prices to arbitrary future dates, and computes net contract value.</p>
+
+            <h3>Time-Series Decomposition &amp; Seasonality</h3>
+            <p>After standardizing the <code>mm-dd-yy</code> date strings via Python's <code>datetime</code> module, additive seasonal decomposition (<code>statsmodels.tsa.seasonal_decompose</code>) isolated two clear structural drivers: a <strong>consistent winter price surge</strong> driven by heating demand and a <strong>steady upward linear trend</strong> across the four-year window.</p>
+
+            <!-- Natural Gas Price Chart -->
+            <div class="chart-card my-8">
+                <div class="flex flex-wrap items-baseline justify-between mb-3">
+                    <div class="font-serif text-base">Natural Gas Prices Over Time (Oct 2020 &ndash; Sep 2024)</div>
+                    <span class="text-xs font-mono-code text-neutral-600">Winter Peaks &bull; Linear Upward Drift</span>
+                </div>
+                <div class="chart-box"><canvas id="chartNatGas"></canvas></div>
+            </div>
+
+            <pre class="code-block font-mono-code">import statsmodels.api as sm
+
+df.set_index('Dates', inplace=True)
+decomposition = sm.tsa.seasonal_decompose(df['Prices'], model='additive')
+trend, seasonal, residual = decomposition.trend, decomposition.seasonal, decomposition.resid</pre>
+
+            <h3>Extrapolation &amp; Storage Contract Valuation Prototype</h3>
+            <p>Because the series exhibits a linear trend paired with steady annual seasonality, a <strong>polynomial regression</strong> model was fitted and benchmarked against the standard sine-wave linear regression approach (achieving slightly lower MSE/MAE). The extrapolated prices then feed into a cash-flow valuation prototype that computes net contract profit:</p>
+            <div class="border border-[#111111] bg-white p-5 my-4 text-center font-mono-code text-sm">
+                Net Contract Value = Sale Revenue &minus; Purchase Cost &minus; Storage Fees &minus; Injection/Withdrawal Costs
+            </div>
+            <ul>
+                <li><strong>User Inputs:</strong> Injection/withdrawal dates, purchase and sale prices, fixed/variable storage fees, per-unit injection/withdrawal costs, and maximum storage capacity.</li>
+                <li><strong>Desk Utility:</strong> Enables side-by-side contract feasibility comparisons and fair-value pricing during client negotiations (assuming zero interest-rate drift or transport delays).</li>
+            </ul>
+
+            <!-- ========================================== -->
+            <!-- PART 2: CREDIT RISK & FICO QUANTIZATION    -->
+            <!-- ========================================== -->
+            <div class="pt-8 mt-10">
+                <span class="inline-block text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 bg-[#111111] text-[#F4F4F4] mb-4">Part 2 &bull; Retail Banking Risk</span>
+            </div>
+            <h2>Credit Risk Modeling &amp; Probability of Default (PD)</h2>
+            <p>Retail banks must accurately estimate a borrower's <strong>Probability of Default (PD)</strong> to price loans, set credit limits, and size capital reserves. Using clean tabular borrower records (<code>credit_lines_outstanding</code>, <code>loan_amt_outstanding</code>, <code>total_debt_outstanding</code>, <code>income</code>, <code>years_employed</code>, and <code>fico_score</code>), a <strong>Random Forest Classifier</strong> (<code>n_estimators=100</code>, <code>random_state=42</code>) was trained on a 75/25 split (2,500 test observations), alongside derived leverage indicators like Debt-to-Income and Credit Utilization.</p>
+
+            <!-- Evaluation Grid: Classification Report + Confusion Matrix -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                <div class="chart-card">
+                    <div class="font-serif text-base mb-3">Classification Report (Test Set, N = 2,500)</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse border border-[#111111] text-xs">
+                            <thead>
+                                <tr class="border-b border-[#111111] bg-[#EAEAEA]">
+                                    <th class="p-2.5 uppercase tracking-wider border-r border-[#111111]">Class</th>
+                                    <th class="p-2.5 uppercase tracking-wider border-r border-[#111111]">Precision</th>
+                                    <th class="p-2.5 uppercase tracking-wider border-r border-[#111111]">Recall</th>
+                                    <th class="p-2.5 uppercase tracking-wider border-r border-[#111111]">F1</th>
+                                    <th class="p-2.5 uppercase tracking-wider">Support</th>
+                                </tr>
+                            </thead>
+                            <tbody class="font-light divide-y divide-[#111111]">
+                                <tr><td class="p-2.5 font-medium border-r border-[#111111]">0 (No Default)</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5">2,060</td></tr>
+                                <tr><td class="p-2.5 font-medium border-r border-[#111111]">1 (Default)</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5">440</td></tr>
+                                <tr class="bg-[#F9F9F9]"><td class="p-2.5 font-semibold border-r border-[#111111]">Macro Avg</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5 border-r border-[#111111]">0.99</td><td class="p-2.5">2,500</td></tr>
+                                <tr class="bg-[#F9F9F9]"><td class="p-2.5 font-semibold border-r border-[#111111]">Weighted Avg</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5 border-r border-[#111111]">1.00</td><td class="p-2.5">2,500</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="font-serif text-base mb-3">Confusion Matrix Breakdown</div>
+                    <div class="chart-box" style="height: 210px;"><canvas id="chartConfusion"></canvas></div>
+                </div>
+            </div>
+
+            <h3>Expected Loss (EL) Calculation</h3>
+            <p>Predicted default probabilities are converted into dollar reserve estimates assuming a <strong>10% recovery rate</strong> (90% Loss Given Default):</p>
+            <div class="border border-[#111111] bg-white p-5 my-4 text-center font-mono-code text-sm">
+                Expected Loss = PD &times; (1 &minus; 0.10) &times; Loan Amount Outstanding
+            </div>
+            <pre class="code-block font-mono-code"># Sample borrower: 2 credit lines, $10,000 loan, $50,000 debt, $50,000 income, 5 yrs employed, 700 FICO
+expected_loss = estimate_expected_loss(2, 10000, 50000, 50000, 5, 700)
+# Output -> Expected loss: $1,800.00</pre>
+
+            <h3>FICO Score Quantization (MSE &amp; Log-Likelihood)</h3>
+            <p>To ensure the PD model generalizes across future loan portfolios with shifting FICO distributions, continuous scores (<strong>408&ndash;850</strong>) were quantized into <strong>5 discrete rating buckets</strong> using <code>scipy.optimize.minimize</code> (<code>L-BFGS-B</code>) to minimize bucket Mean Squared Error while evaluating Log-Likelihood default density.</p>
+
+            <!-- Visual FICO Rating Buckets -->
+            <div class="chart-card my-8">
+                <div class="flex flex-wrap items-baseline justify-between mb-4">
+                    <div class="font-serif text-base">Optimized 5-Bucket FICO Rating Map (408 &ndash; 850)</div>
+                    <span class="text-xs font-mono-code text-neutral-600">MSE: 283.06 &bull; LL: 0.0066</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-5 border border-[#111111] divide-y sm:divide-y-0 sm:divide-x divide-[#111111] text-center">
+                    <div class="p-4 bg-[#111111] text-[#F4F4F4]">
+                        <span class="block text-[10px] uppercase tracking-widest font-bold opacity-75">Rating 5 (High Risk)</span>
+                        <span class="block font-serif text-lg mt-1">408 &ndash; 497</span>
+                    </div>
+                    <div class="p-4 bg-[#3A3A3A] text-[#F4F4F4]">
+                        <span class="block text-[10px] uppercase tracking-widest font-bold opacity-75">Rating 4</span>
+                        <span class="block font-serif text-lg mt-1">497 &ndash; 585</span>
+                    </div>
+                    <div class="p-4 bg-[#6E6E6E] text-[#F4F4F4]">
+                        <span class="block text-[10px] uppercase tracking-widest font-bold opacity-75">Rating 3</span>
+                        <span class="block font-serif text-lg mt-1">585 &ndash; 673</span>
+                    </div>
+                    <div class="p-4 bg-[#B8B8B8] text-[#111111]">
+                        <span class="block text-[10px] uppercase tracking-widest font-bold">Rating 2</span>
+                        <span class="block font-serif text-lg mt-1">673 &ndash; 761</span>
+                    </div>
+                    <div class="p-4 bg-[#EAEAEA] text-[#111111]">
+                        <span class="block text-[10px] uppercase tracking-widest font-bold">Rating 1 (Prime)</span>
+                        <span class="block font-serif text-lg mt-1">761 &ndash; 850</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tags and links -->
+        <footer class="p-8 md:p-16 border-t border-[#111111] flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-2">
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Python</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Quantitative Finance</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Time Series</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Credit Risk</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Random Forest</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">SciPy</span>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="https://colab.research.google.com/drive/1a6wESQ45pZhXWm8Ijevalv-HEKzBwDAP?usp=sharing" target="_blank" class="text-xs uppercase tracking-widest font-bold px-5 py-3 border border-[#111111] hover:bg-[#111111] hover:text-[#F4F4F4] transition-colors">
+                    Gas Pricing Colab &rarr;
+                </a>
+                <a href="https://colab.research.google.com/drive/1g9Osp_ARi7O6xd02lsHk5DtwO2L9Z_ZY?usp=sharing" target="_blank" class="text-xs uppercase tracking-widest font-bold px-5 py-3 border border-[#111111] hover:bg-[#111111] hover:text-[#F4F4F4] transition-colors">
+                    Credit Risk Colab &rarr;
+                </a>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#111111';
+
+        // Part 1: Natural Gas Prices Over Time (Oct 2020 - Sep 2024)
+        new Chart(document.getElementById('chartNatGas'), {
+            type: 'line',
+            data: {
+                labels: [
+                    '2020-10', '2020-12', '2021-02', '2021-04', '2021-06', '2021-08', '2021-10', '2021-12',
+                    '2022-02', '2022-04', '2022-06', '2022-08', '2022-10', '2022-12',
+                    '2023-02', '2023-04', '2023-06', '2023-08', '2023-10', '2023-12',
+                    '2024-02', '2024-04', '2024-06', '2024-08', '2024-09'
+                ],
+                datasets: [{
+                    label: 'Natural Gas Price ($)',
+                    data: [
+                        10.1, 11.0, 10.9, 10.4, 9.85, 10.1, 10.2, 11.4,
+                        11.8, 10.7, 10.4, 10.4, 11.0, 11.6,
+                        11.7, 11.5, 10.9, 11.1, 11.8, 12.8,
+                        12.4, 12.1, 11.5, 11.5, 11.8
+                    ],
+                    borderColor: '#111111',
+                    backgroundColor: 'rgba(17, 17, 17, 0.06)',
+                    borderWidth: 2,
+                    pointRadius: 2.5,
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } },
+                    y: { grid: { color: '#E5E5E5' }, min: 9.5, max: 13.0 }
+                }
+            }
+        });
+
+        // Part 2: Confusion Matrix Breakdown
+        new Chart(document.getElementById('chartConfusion'), {
+            type: 'bar',
+            data: {
+                labels: ['True Negative (No Default)', 'True Positive (Default)', 'False Positive', 'False Negative'],
+                datasets: [{
+                    data: [2056, 434, 4, 6],
+                    backgroundColor: ['#111111', '#404040', '#DC2626', '#F59E0B']
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#E5E5E5' }, beginAtZero: true },
+                    y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

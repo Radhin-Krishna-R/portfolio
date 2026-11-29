@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lok Sabha Election Analysis 2024 (SQL) | Radhin Krishna R.</title>
+
+    <!-- PROJECT METADATA: read by build_projects.py -->
+    <meta name="project:order" content="12">
+    <meta name="project:title" content="Lok Sabha Election Analysis 2024">
+    <meta name="project:category" content="SQL &amp; Database Analytics">
+    <meta name="project:description" content="End-to-end SQL Server analysis of the 2024 Indian General Elections across 543 constituencies—covering alliance seat shares, party-wise breakdowns, EVM vs. postal votes, and state-level KPIs.">
+    <meta name="project:tags" content="SQL Server, T-SQL, Data Analysis, CTEs, Window Functions">
+    <meta name="project:action" content="Read Case Study">
+    <meta name="project:image" content="thumbnails/election.jpeg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFFFF',
+                primaryTextColor: '#111111',
+                primaryBorderColor: '#111111',
+                lineColor: '#111111',
+                secondaryColor: '#EAEAEA',
+                tertiaryColor: '#F4F4F4',
+                fontFamily: 'Inter, sans-serif',
+                fontSize: '12px'
+            }
+        });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #F4F4F4; color: #111111; font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        .prose-section h2 { font-family: 'Playfair Display', serif; font-size: 1.65rem; padding-top: 2rem; margin-bottom: 0.75rem; border-top: 1px solid #D4D4D4; }
+        .prose-section h2:first-of-type { border-top: none; padding-top: 0; }
+        .prose-section h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-top: 1.4rem; margin-bottom: 0.5rem; }
+        .prose-section p { margin-bottom: 1rem; line-height: 1.7; font-weight: 300; }
+        .prose-section ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1rem; font-weight: 300; line-height: 1.7; }
+        .prose-section li { margin-bottom: 0.35rem; }
+        pre.sql-block { background: #141414; color: #F4F4F4; padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.6; border: 1px solid #111111; margin: 1rem 0; }
+        .chart-card { background: #FFFFFF; border: 1px solid #111111; padding: 1.25rem; }
+        .chart-box { position: relative; height: 290px; width: 100%; }
+        .mermaid { display: flex; justify-content: center; overflow-x: auto; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <main class="max-w-5xl mx-auto border border-[#111111] bg-[#F4F4F4] shadow-sm">
+
+        <!-- Navigation -->
+        <nav class="p-6 flex justify-between items-center border-b border-[#111111]">
+            <a href="../index.html" class="font-serif text-2xl hover:italic">RKR.</a>
+            <div class="flex space-x-6 text-sm uppercase tracking-widest font-semibold">
+                <a href="../projects.html" class="hover:underline">Projects</a>
+                <a href="../resume.html" class="hover:underline">Resume</a>
+            </div>
+        </nav>
+
+        <!-- Header -->
+        <header class="p-8 md:p-16 border-b border-[#111111]">
+            <a href="../projects.html" class="text-xs uppercase tracking-widest font-bold hover:underline">&larr; All Projects</a>
+            <span class="block mt-8 mb-3 text-xs uppercase tracking-widest font-bold">SQL &amp; Database Analytics &bull; T-SQL / SQL Server</span>
+            <h1 class="font-serif text-4xl md:text-6xl leading-tight mb-6">Lok Sabha Election Analysis 2024</h1>
+            <p class="font-light text-lg max-w-3xl mb-8">A relational SQL analysis of India's 18th Lok Sabha General Elections—querying 543 parliamentary constituencies across 5 normalized tables to evaluate alliance dynamics, party seat shares, EVM vs. postal vote splits, and state-level outcomes.</p>
+            <a href="https://github.com/Radhin-Krishna-R/Lok-sabha-Election-Analysis-2024" target="_blank" class="inline-block text-xs uppercase tracking-widest font-bold px-6 py-3 bg-[#111111] text-[#F4F4F4] border border-[#111111] hover:bg-[#F4F4F4] hover:text-[#111111] transition-colors">
+                View SQL Scripts &amp; Dataset on GitHub &rarr;
+            </a>
+        </header>
+
+        <!-- Key Metrics Strip -->
+        <section class="grid grid-cols-2 md:grid-cols-4 border-b border-[#111111] divide-y md:divide-y-0 md:divide-x divide-[#111111]">
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">Total Constituencies</span>
+                <span class="font-serif text-3xl md:text-4xl">543</span>
+                <span class="block text-xs font-light mt-1">Majority mark: 272 seats</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">NDA Alliance</span>
+                <span class="font-serif text-3xl md:text-4xl">293</span>
+                <span class="block text-xs font-light mt-1">BJP (240) + Allies (53)</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">I.N.D.I.A. Alliance</span>
+                <span class="font-serif text-3xl md:text-4xl">234</span>
+                <span class="block text-xs font-light mt-1">INC (99) + Allies (135)</span>
+            </div>
+            <div class="p-6 md:p-8">
+                <span class="block text-[10px] uppercase tracking-widest font-bold mb-2">Others / Ind.</span>
+                <span class="font-serif text-3xl md:text-4xl">16</span>
+                <span class="block text-xs font-light mt-1">Non-aligned &amp; Independents</span>
+            </div>
+        </section>
+
+        <!-- Interactive ER Schema Visualization -->
+        <section class="p-6 md:p-12 border-b border-[#111111] bg-white">
+            <div class="flex flex-wrap items-baseline justify-between mb-4">
+                <h2 class="font-serif text-2xl">Relational Database Schema (5 Tables)</h2>
+                <span class="text-xs uppercase tracking-widest font-semibold text-neutral-600">Entity-Relationship Diagram</span>
+            </div>
+            <div class="border border-[#111111] p-4 bg-[#FAFAFA] overflow-x-auto">
+                <div class="mermaid">
+                    erDiagram
+                        PARTYWISE_RESULTS {
+                            int Party_ID PK
+                            varchar Party
+                            int Won
+                            varchar party_alliance
+                        }
+                        CONSTITUENCYWISE_RESULTS {
+                            varchar Constituency_ID PK
+                            varchar Parliament_Constituency FK
+                            varchar Constituency_Name
+                            varchar Winning_Candidate
+                            int Total_Votes
+                            int Margin
+                            int Party_ID FK
+                        }
+                        CONSTITUENCYWISE_DETAILS {
+                            varchar Constituency_ID FK
+                            varchar Candidate
+                            varchar Party
+                            int EVM_Votes
+                            int Postal_Votes
+                            int Total_Votes
+                            float Pct_of_Votes
+                        }
+                        STATEWISE_RESULTS {
+                            varchar Parliament_Constituency PK
+                            varchar Constituency
+                            int Const_No
+                            varchar Leading_Candidate
+                            varchar Trailing_Candidate
+                            int Margin
+                            varchar Status
+                            varchar State_ID FK
+                            varchar State
+                        }
+                        STATES {
+                            varchar State_ID PK
+                            varchar State
+                        }
+
+                        PARTYWISE_RESULTS ||--o{ CONSTITUENCYWISE_RESULTS : "Party_ID"
+                        CONSTITUENCYWISE_RESULTS ||--o{ CONSTITUENCYWISE_DETAILS : "Constituency_ID"
+                        STATEWISE_RESULTS ||--|| CONSTITUENCYWISE_RESULTS : "Parliament_Constituency"
+                        STATES ||--o{ STATEWISE_RESULTS : "State_ID"
+                </div>
+            </div>
+        </section>
+
+        <!-- Write-up & Visualizations -->
+        <article class="prose-section p-8 md:p-16">
+            <h2>1. National Mandate &amp; Alliance Breakdown</h2>
+            <p>To analyze coalition dynamics cleanly across all 543 parliamentary seats, the <code>partywise_results</code> table was enriched with a derived <code>party_alliance</code> column using SQL <code>UPDATE</code> and <code>CASE</code> statements—grouping 14 NDA parties, 20+ I.N.D.I.A. bloc parties, and all remaining non-aligned parties into <code>OTHER</code>.</p>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                <div class="chart-card">
+                    <div class="font-serif text-base mb-3">Seat Share by Political Alliance (Total: 543)</div>
+                    <div class="chart-box"><canvas id="chartAlliance"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="font-serif text-base mb-3">Top 10 Parties by Seats Won</div>
+                    <div class="chart-box"><canvas id="chartTopParties"></canvas></div>
+                </div>
+            </div>
+
+            <h3>Alliance Classification &amp; State-Wise Pivot Query</h3>
+            <pre class="sql-block font-mono-code">-- State-wise seats won by NDA, I.N.D.I.A., and OTHER alliances
+SELECT 
+    s.State AS State_Name,
+    SUM(CASE WHEN p.party_alliance = 'NDA' THEN 1 ELSE 0 END) AS NDA_Seats_Won,
+    SUM(CASE WHEN p.party_alliance = 'I.N.D.I.A' THEN 1 ELSE 0 END) AS INDIA_Seats_Won,
+    SUM(CASE WHEN p.party_alliance = 'OTHER' THEN 1 ELSE 0 END) AS OTHER_Seats_Won
+FROM constituencywise_results cr
+JOIN partywise_results p ON cr.Party_ID = p.Party_ID
+JOIN statewise_results sr ON cr.Parliament_Constituency = sr.Parliament_Constituency
+JOIN states s ON sr.State_ID = s.State_ID
+WHERE p.party_alliance IN ('NDA', 'I.N.D.I.A', 'OTHER')
+GROUP BY s.State
+ORDER BY s.State;</pre>
+
+            <h2>2. Candidate-Level &amp; Vote-Channel Analytics</h2>
+            <p>Joining <code>constituencywise_details</code> with <code>constituencywise_results</code> unlocks granular candidate performance, including the split between Electronic Voting Machine (EVM) votes and postal ballots, victory margins, and top vote-getters nationwide.</p>
+
+            <h3>Top 10 Highest EVM Vote-Getters (Correlated Subquery)</h3>
+            <pre class="sql-block font-mono-code">SELECT TOP 10
+    cr.Constituency_Name,
+    cd.Constituency_ID,
+    cd.Candidate,
+    cd.EVM_Votes
+FROM constituencywise_details cd
+JOIN constituencywise_results cr ON cd.Constituency_ID = cr.Constituency_ID
+WHERE cd.EVM_Votes = (
+    SELECT MAX(cd1.EVM_Votes)
+    FROM constituencywise_details cd1
+    WHERE cd1.Constituency_ID = cd.Constituency_ID
+)
+ORDER BY cd.EVM_Votes DESC;</pre>
+
+            <h3>Winner vs. Runner-Up Using CTEs &amp; Window Functions (Goa)</h3>
+            <p>To identify head-to-head constituency battles without self-joins, a Common Table Expression (CTE) ranks every candidate within each constituency using <code>ROW_NUMBER()</code> partitioned by <code>Constituency_ID</code>, then pivots Rank 1 and Rank 2 side by side:</p>
+            <pre class="sql-block font-mono-code">WITH RankedCandidates AS (
+    SELECT 
+        cd.Constituency_ID,
+        cd.Candidate,
+        cd.EVM_Votes + cd.Postal_Votes AS Total_Votes,
+        ROW_NUMBER() OVER (
+            PARTITION BY cd.Constituency_ID 
+            ORDER BY cd.EVM_Votes + cd.Postal_Votes DESC
+        ) AS VoteRank
+    FROM constituencywise_details cd
+    JOIN constituencywise_results cr ON cd.Constituency_ID = cr.Constituency_ID
+    JOIN statewise_results sr ON cr.Parliament_Constituency = sr.Parliament_Constituency
+    JOIN states s ON sr.State_ID = s.State_ID
+    WHERE s.State = 'Goa'
+)
+SELECT 
+    cr.Constituency_Name,
+    MAX(CASE WHEN rc.VoteRank = 1 THEN rc.Candidate END) AS Winning_Candidate,
+    MAX(CASE WHEN rc.VoteRank = 2 THEN rc.Candidate END) AS Runnerup_Candidate
+FROM RankedCandidates rc
+JOIN constituencywise_results cr ON rc.Constituency_ID = cr.Constituency_ID
+GROUP BY cr.Constituency_Name
+ORDER BY cr.Constituency_Name;</pre>
+
+            <h2>3. State-Level KPI Deep Dive (Kerala)</h2>
+            <p>Dedicated constituency and state-level queries were built to inspect Kerala's 20 seats—extracting winning margins in <strong>Thiruvananthapuram</strong>, candidate-by-candidate EVM vs. postal vote distributions in <strong>Kozhikode</strong>, and a single-query executive summary aggregating total seats, distinct candidates, competing parties, and total votes cast across the state.</p>
+
+            <pre class="sql-block font-mono-code">-- Executive KPI summary for Kerala
+SELECT 
+    COUNT(DISTINCT cr.Constituency_ID) AS Total_Seats,
+    COUNT(DISTINCT cd.Candidate) AS Total_Candidates,
+    COUNT(DISTINCT p.Party) AS Total_Parties,
+    SUM(cd.EVM_Votes + cd.Postal_Votes) AS Total_Votes,
+    SUM(cd.EVM_Votes) AS Total_EVM_Votes,
+    SUM(cd.Postal_Votes) AS Total_Postal_Votes
+FROM constituencywise_results cr
+JOIN constituencywise_details cd ON cr.Constituency_ID = cd.Constituency_ID
+JOIN statewise_results sr ON cr.Parliament_Constituency = sr.Parliament_Constituency
+JOIN states s ON sr.State_ID = s.State_ID
+JOIN partywise_results p ON cr.Party_ID = p.Party_ID
+WHERE s.State = 'Kerala';</pre>
+        </article>
+
+        <!-- Tags and links -->
+        <footer class="p-8 md:p-16 border-t border-[#111111] flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-2">
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">SQL Server</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">T-SQL</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Data Analysis</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">CTEs</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-1 border border-[#111111]">Window Functions</span>
+            </div>
+            <a href="https://github.com/Radhin-Krishna-R/Lok-sabha-Election-Analysis-2024" target="_blank" class="text-xs uppercase tracking-widest font-bold px-6 py-3 border border-[#111111] hover:bg-[#111111] hover:text-[#F4F4F4] transition-colors">
+                Open on GitHub &rarr;
+            </a>
+        </footer>
+    </main>
+
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#111111';
+
+        // 1. Alliance Seat Share (Doughnut)
+        new Chart(document.getElementById('chartAlliance'), {
+            type: 'doughnut',
+            data: {
+                labels: ['NDA (293)', 'I.N.D.I.A. (234)', 'Others (16)'],
+                datasets: [{
+                    data: [293, 234, 16],
+                    backgroundColor: ['#EA580C', '#1D4ED8', '#737373'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 16, font: { size: 11 } } }
+                }
+            }
+        });
+
+        // 2. Top 10 Parties by Seats Won
+        new Chart(document.getElementById('chartTopParties'), {
+            type: 'bar',
+            data: {
+                labels: ['BJP', 'INC', 'SP', 'AITC', 'DMK', 'TDP', 'JD(U)', 'SS(UBT)', 'NCP(SP)', 'SHS'],
+                datasets: [{
+                    data: [240, 99, 37, 29, 22, 16, 12, 9, 8, 7],
+                    backgroundColor: ['#EA580C', '#1D4ED8', '#2563EB', '#2563EB', '#2563EB', '#F97316', '#F97316', '#2563EB', '#2563EB', '#F97316']
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#E5E5E5' }, beginAtZero: true },
+                    y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
