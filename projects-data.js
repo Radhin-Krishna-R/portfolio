@@ -1,5 +1,21 @@
 const projectsData = [
   {
+    "title": "Maven Fuzzy Factory: E-Commerce BI Audit",
+    "category": "Business Intelligence & SQL",
+    "description": "End-to-end e-commerce Business Intelligence audit in MySQL 8.0 and Python across 472K+ sessions: funnel drop-off, A/B testing, unit economics, defect detection, and customer LTV.",
+    "tags": [
+      "SQL",
+      "MySQL",
+      "Business Intelligence",
+      "A/B Testing",
+      "Python",
+      "Unit Economics"
+    ],
+    "actionLabel": "Read Case Study",
+    "link": "projects/maven factory.html",
+    "image": "thumbnails/maven factory.jpeg"
+  },
+  {
     "title": "Telecom Churn Dashboard",
     "category": "BI & Tableau",
     "description": "An interactive Tableau dashboard for understanding, predicting, and reducing customer churn in telecom, with views for KPIs, customer profiles, contracts, and product performance.",
